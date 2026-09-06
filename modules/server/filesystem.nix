@@ -28,7 +28,7 @@
     "d /srv/apps/arr-stack 0775 root media -"
     "d /srv/apps/gitea 0755 root root -"
     "d /srv/apps/hoarder 0755 root root -"
-    "d /srv/apps/pocketbase 0770 oliver pocketbase -"
+    "d /srv/apps/pocketbase 0770 root pocketbase -"
 
     # /srv/infra: Core networking, identity, and security tools
     "d /srv/infra/lldap 0750 root root -"

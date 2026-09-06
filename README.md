@@ -1,118 +1,187 @@
-# ❄️ OrbitOS
+# ❄️ OrbitOS Starter Template
 
-Declarative, multi-host, multi-dots, feature-full, flake based NixOS configs.
-
----
-
-## 🖥️ Hosts
-
-| Host | Codename | Role | Hardware |
-| :--- | :--- | :--- | :--- |
-| `lt-hp15-nix` | **Orion** | Coding & Remote desktop | HP 15 Laptop, Intel Core i5 8th gen, NVIDIA GeForce MX150, 24GB DDR4, 1.5TB Total Storage |
-| `pc-main-nix` | **Andromeda** | Gaming & Workstation | Ryzen 5 5600, RTX 5050, 16 GB DDR4, 512 GB Total Storage |
-| `srv-c4030-nix` | **Lunar** | Server & WoL Relay | Lenovo AIO C40-30, Intel Core i3-4005U, NVIDIA GeForce 820A, 4GB DDR3L, 4.5TB Total Storage |
+Declarative, multi-host, modular NixOS flake template featuring Hyprland desktop environments, Quickshell rice, Home Manager integration, remote streaming, modular hardware profiles, and declarative server stacks.
 
 ---
 
-## 📁 Repository Structure
+## 📁 Template Structure
 
 ```
-/orbitos/
-├── config/                 # Modular user dotfiles & app configurations
+.
+├── config/                 # Modular application configs & dotfiles
 │   ├── cursor/             # Dynamic wallpaper-matching cursor generator
 │   ├── fish/               # Fish shell configuration & environment
 │   ├── gtk-3.0/            # GTK 3 custom stylesheets
 │   ├── gtk-4.0/            # GTK 4 custom stylesheets
-│   ├── hypr/               # Hyprland lua configurations & rules
-│   └── kitty/              # Kitty terminal configuration
-├── flake.nix               # Flake inputs, outputs, and system definitions
-├── hosts/                  # Per-host NixOS machine definitions
-│   ├── lt-hp15-nix/        # Orion (Laptop)
-│   ├── pc-main-nix/        # Andromeda (Main PC)
-│   └── srv-c4030-nix/      # Lunar (Server & WoL Relay)
-├── modules/                # Modular system & hardware configurations
+│   ├── hypr/               # Hyprland lua configs & window rules
+│   ├── kitty/              # Kitty terminal configuration
+│   └── nixpkgs/            # Nixpkgs settings (e.g. allowUnfree)
+├── flake.nix               # Flake inputs, outputs, and host configurations
+├── hosts/                  # Machine definitions (archetypes)
+│   ├── desktop/            # Workstation / Gaming PC (Sunshine streaming host)
+│   ├── laptop/             # Portable laptop (Moonlight client kiosk)
+│   └── server/             # Headless / Storage server (Disko Btrfs & Docker)
+├── modules/                # Reusable system & hardware configuration modules
 │   ├── app-configs/        # Per-app integration hooks (fish, gtk, hypr, kitty)
-│   ├── app-configs.nix     # Modular app layer & overwrite engine
-│   ├── apps.nix            # System-wide GUI apps and tools
+│   ├── app-configs.nix     # Modular app layering & overwrite engine
+│   ├── apps.nix            # System-wide GUI apps, browsers, and dev tools
 │   ├── assets/             # Wallpapers and media
 │   ├── core.nix            # Base system, OpenSSH, nh, and networking
-│   ├── desktop.nix         # Hyprland, audio, display managers
-│   ├── docker.nix          # Docker daemon configuration
-│   ├── gaming.nix          # Steam, GameMode, Minecraft, controller drivers
+│   ├── desktop.nix         # Hyprland, audio (PipeWire), display managers
+│   ├── docker.nix          # Docker daemon and Dockhand dashboard
+│   ├── gaming.nix          # Steam, GameMode, Prism Launcher, controller drivers
 │   ├── hardware/           # Modular CPU & GPU hardware profiles
 │   ├── rebuild.nix         # OrbitOS rebuild CLI & SSH key tools
 │   ├── remote-desktop/     # Sunshine streaming host & Moonlight client
-│   └── server/             # Server stacks, storage, and filesystem profiles
-├── secrets/
-│   └── ssh.tar.age         # Passphrase-encrypted ~/.ssh archive bundle
+│   └── server/             # Server stacks, Btrfs filesystem, and storage
+├── secrets/                # Encrypted secrets (age-encrypted ~/.ssh archive)
+│   └── .gitkeep
 └── users/                  # Modular user accounts & user environments
-    ├── m_uvex/             # Musa Murad (NixOS account & Home Manager environment)
+    ├── user/               # Primary user template (System user & Home Manager)
     │   ├── default.nix     # System user account, groups, password & SSH keys
     │   └── home.nix        # Desktop Home Manager dotfiles, themes & services
-    └── oliver/             # Oliver (Pocketbase dev user)
-        └── default.nix     # System user account & restricted developer groups
+    └── dev/                # Example secondary/restricted developer user
+        └── default.nix     # Non-sudo developer account with SSH key access
 ```
 
 ---
 
-## ✨ Key Features
+## 🖥️ Machine Archetypes
 
-* **Modular User Management:** User accounts and their respective desktop/service environments live under `users/`, allowing any host to reference only the users it needs.
-* **Dynamic material cursors:** Cursors are dynamically colored based on the wallpaper, allowing for an overhauled and visually consistent experience.
-* **Masterized SSH across devices:** `~/.ssh` is encrypted with age passphrase and committed. On first rebuild, it extracts all keys using the passphrase.
-* **Visual Rebuild Tool:** Custom `rebuild` CLI tool for quick and easy system rebuild with visual package diffs, flake updating (`rebuild update`), SSH key syncing and more.
-* **Remote Kiosk Specialisation:** Selectable boot-entry on Orion (`remote-kiosk`) boots directly into Moonlight sending a background Wake-on-LAN magic packet via Lunar to Andromeda.
-* **Tailscale WoL Relay:** Built-in alias (`wake-pc`) and scripts allowing remote devices to trigger Wake-on-LAN on Andromeda via the always-on Lunar server node.
-* **One config for all:** Single modular repository configuring desktops, laptops and servers seamlessly.
+| Host | Recommended Role | Included Highlights |
+| :--- | :--- | :--- |
+| `desktop` | Workstation & Gaming PC | Hyprland, Steam/GameMode, Sunshine streaming host, Full GUI apps |
+| `laptop` | Portable Computer | Hyprland, Moonlight client, Battery/Hybrid GPU profile options |
+| `server` | Headless Server / NAS | Disko declarative Btrfs partitioning, Docker, Dockhand, Server stacks |
+
 ---
 
-## 🚀 Quick Install (Fresh System)
+## 🚀 Quick Setup (From Zero to Booted System)
 
-(!) It is advised to fork this repo into your own and edit the config as you like, especially the user as the password is hashed and with this exact config you won't be able to get in!
+### 1. Initialize or Clone the Template
 
-### 1. Install NixOS
-
-- Visit `https://nixos.org/download/`
-- Select and download your preferred ISO file (GUI Recommended, Use Minimal only if you're comfortable using the terminal, want a fast download and install and don't have enough space on a usb stick.)
-- Flash the ISO file onto a USB drive, you can use Belena Etcher, or Rufus for Windows.
-- After flashing complete, reboot and select your USB drive, then simply follow the instructions in the Installer. Most of the settings you input here aren't important and will change with the config files you provide.
-
-### 2. Generate Hardware Config & Clone Repo
-
-- Once you're in, launch any type of terminal window and run the following
+If you have initialized this from the flake template:
 ```bash
-# Get into a temporary shell with git installed
-nix-shell -p git
-
-# Clone repo to /orbitos and create symlink for compatibility
-sudo git clone https://github.com/m-uvex/NixOS.git /orbitos
-sudo ln -s /orbitos /etc/nixos
-
-# Generate hardware profile into host (e.g. lt-hp15-nix)
-sudo nixos-generate-config --root /orbitos/hosts/lt-hp15-nix/
+nix flake init -t github:m-uvex/NixOS
 ```
-### 3. Build
-***PLEASE EDIT THE CONFIG BEFORE GENERATING! with my exact config, you won't be able to log in or do much of anything because of the hashed password. It is advised that you fork the repo into your own first!***
+Or if you cloned/forked directly:
+```bash
+git clone <your-repo-url> /etc/nixos
+cd /etc/nixos
+```
+
+### 2. Configure Your Primary User
+
+1. In `flake.nix`, update the `username` variable if you want a custom username:
+   ```nix
+   username = "yourusername";
+   ```
+2. Rename `users/user/` to match your username (e.g. `users/yourusername/`), or keep it as `users/user/`.
+3. In `users/<username>/default.nix`:
+   - Set your `initialPassword` (defaults to `"nixos"`), or generate a hashed password using:
+     ```bash
+     mkpasswd -m sha-512
+     ```
+     and replace `initialPassword = "nixos";` with `hashedPassword = "<hash>";`.
+   - Add your public SSH key to `openssh.authorizedKeys.keys`.
+
+### 3. Choose a Host Archetype & Generate Hardware Config
+
+Choose which host profile fits your machine (`desktop`, `laptop`, or `server`):
 
 ```bash
-cd /orbitos
-sudo git add .
-sudo nixos-install --flake .#lt-hp15-nix
-# Enter age decryption passphrase when prompted to restore ~/.ssh
+# Generate hardware profile for your machine
+sudo nixos-generate-config --dir ./hosts/desktop
+# (Replace 'desktop' with 'laptop' or 'server' as needed)
+```
 
+This overwrites `hosts/<host>/hardware-configuration.nix` with your machine's exact drives, UUIDs, and kernel modules, don't mix hardware configs of different machines.
+
+### 4. Enable Hardware Profiles
+
+Open `hosts/<host>/default.nix` and uncomment the hardware profiles that match your CPU and GPU:
+
+```nix
+imports = [
+  ./hardware-configuration.nix
+  ../../users/user
+  ../../modules/core.nix
+  ...
+  # Uncomment matching hardware profiles:
+  ../../modules/hardware/amd-cpu.nix
+  ../../modules/hardware/nvidia-desktop.nix
+  # ../../modules/hardware/intel-cpu.nix
+  # ../../modules/hardware/amd-gpu.nix
+];
+```
+
+Available hardware modules under `modules/hardware/`:
+- **CPU**: `amd-cpu.nix`, `intel-cpu.nix`
+- **GPU**: `nvidia-desktop.nix`, `nvidia-hybrid.nix`, `nvidia-legacy.nix`, `amd-gpu.nix`, `intel-arc.nix`, `intel-integrated.nix`
+
+### 5. Build and Install
+
+For a fresh install from a NixOS Live USB:
+```bash
+sudo nixos-install --flake .#desktop
 sudo reboot
 ```
 
-Note: After first rebuild, you can simply use the "rebuild" command. Run `rebuild -h` for more info.
+For an existing NixOS system:
+```bash
+sudo nixos-rebuild switch --flake .#desktop
+```
 
+---
 
-## Have issues or question?
-OrbitOS is still in alpha stages and is full of bugs but I'm making it better each day. If you want to report a bug or ask a question, feel free to DM me on;
+## ⚡ The `rebuild` CLI Tool
 
-Discord:    m_uvex
+OrbitOS provides a unified `rebuild` CLI with visual package diffs (powered by `nh` and `nvd`):
 
-Instagram:  m.uvex
+```bash
+rebuild switch             # Rebuild and switch current host
+rebuild update             # Update flake inputs and rebuild
+rebuild test               # Test configuration in current session without updating bootloader
+rebuild dry                # Preview package additions, upgrades, and diffs
+rebuild desktop            # Target a specific host definition
+rebuild clean              # Garbage-collect older generations (nh clean all)
+```
 
-Signal:     m_uvex.01
+---
 
-Note: I'll be setting up proper github issues and a discord server soon but in the meantime js DM me on one of thoseissues st
+## 🔐 Encrypted SSH Key Sync (`secrets/`)
+
+OrbitOS provides built-in scripts to back up and restore your `~/.ssh` keys encrypted with an `age` passphrase:
+
+- **Backup keys**: Run `backup-ssh` (or `rebuild backup-ssh`). It archives `~/.ssh` and encrypts it to `secrets/ssh.tar.age`.
+- **Restore keys**: Run `restore-ssh` (or `rebuild restore-ssh`). When switching to a fresh system, `rebuild` will automatically detect missing keys and offer to decrypt them for you.
+
+---
+
+## 🎨 Adding New Hosts or Users
+
+### Adding a New Host
+1. Create a new directory under `hosts/<hostname>/`.
+2. Add `default.nix` and generate `hardware-configuration.nix`.
+3. Add an entry under `nixosConfigurations` in `flake.nix`:
+   ```nix
+   <hostname> = nixpkgs.lib.nixosSystem {
+     inherit system specialArgs;
+     modules = [
+       nix-flatpak.nixosModules.nix-flatpak
+       driftwm.nixosModules.default
+       home-manager.nixosModules.home-manager
+       homeManagerModule
+       ./hosts/<hostname>/default.nix
+     ];
+   };
+   ```
+
+### Adding a New User
+1. Create a new directory under `users/<username>/default.nix`.
+2. Import the user inside the desired host's `default.nix`:
+   ```nix
+   imports = [
+     ../../users/<username>
+   ];
+   ```

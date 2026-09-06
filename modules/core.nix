@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ pkgs, inputs, lib, username ? "user", ... }:
 
 {
   imports = [
@@ -21,22 +21,13 @@
     extraConfig = ''
       Host *
         IdentityFile ~/.ssh/id_ed25519
-        IdentityFile ~/.ssh/m_uvex
+        IdentityFile ~/.ssh/id_rsa
 
-      Host lunar
-        HostName 100.78.151.49
-        User m_uvex
-        ForwardAgent yes
-
-      Host andromeda
-        HostName pc-main-nix
-        User m_uvex
-        ForwardAgent yes
-
-      Host orion
-        HostName lt-hp15-nix
-        User m_uvex
-        ForwardAgent yes
+      # Example host configurations:
+      # Host myserver
+      #   HostName 192.168.1.100
+      #   User ${username}
+      #   ForwardAgent yes
     '';
   };
 
@@ -104,7 +95,7 @@
     })
   ];
 
-  time.timeZone = "Europe/Istanbul";
+  time.timeZone = lib.mkDefault "UTC";
   i18n.defaultLocale = "en_US.UTF-8";
   console.keyMap = "us";
 
@@ -117,7 +108,7 @@
   # --- NIX HELPER (NH) ---
   programs.nh = {
     enable = true;
-    flake = "/orbitos";
+    flake = lib.mkDefault "/etc/nixos";
     clean = {
       enable = true;
       extraArgs = "--keep 5 --keep-since 7d";
@@ -132,8 +123,8 @@
   # --- SHELLS ---
   programs.fish.enable = true;
 
-  # WoL alias for pc-main-nix (wake-pc via Lunar)
-  environment.shellAliases = {
-    wake-pc = "ssh lunar 'wakeonlan 00:11:22:33:44:55'";
-  };
+  # Example Wake-on-LAN alias:
+  # environment.shellAliases = {
+  #   wake-pc = "ssh server 'wakeonlan 00:11:22:33:44:55'";
+  # };
 }

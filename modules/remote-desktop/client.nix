@@ -1,9 +1,9 @@
-{ pkgs, lib, username ? "m_uvex", ... }:
+{ pkgs, lib, username ? "user", ... }:
 
 {
   environment.systemPackages = [ pkgs.moonlight-qt ];
 
-  # Boot-menu profile: wakes PC and launches Moonlight
+  # Boot-menu profile: launches Moonlight directly in a lightweight kiosk session
   specialisation."remote-kiosk".configuration = {
     services.displayManager.gdm.enable = lib.mkForce false;
     services.desktopManager.gnome.enable = lib.mkForce false;
@@ -13,7 +13,8 @@
       enable = true;
       user = username;
       program = "${pkgs.writeShellScript "kiosk-session" ''
-        (sleep 2 && ${pkgs.openssh}/bin/ssh -o ConnectTimeout=5 -o StrictHostKeyChecking=no lunar "${pkgs.wakeonlan}/bin/wakeonlan 00:11:22:33:44:55" || true) &
+        # Optional: Send Wake-on-LAN to remote streaming host before launching Moonlight:
+        # (${pkgs.openssh}/bin/ssh -o ConnectTimeout=5 host "${pkgs.wakeonlan}/bin/wakeonlan 00:11:22:33:44:55" || true) &
         exec ${pkgs.moonlight-qt}/bin/moonlight
       ''}";
     };

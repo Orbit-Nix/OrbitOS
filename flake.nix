@@ -1,5 +1,5 @@
 {
-  description = "OrbitOS";
+  description = "OrbitOS Configuration Template";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -48,7 +48,7 @@
   outputs = { self, nixpkgs, home-manager, driftwm, nix-flatpak, disko, ... }@inputs:
   let
     system = "x86_64-linux";
-    username = "m_uvex";
+    username = "user"; # Change to your primary username
     pkgs = nixpkgs.legacyPackages.${system};
     specialArgs = { inherit inputs username; };
 
@@ -57,50 +57,50 @@
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = "backup";
       home-manager.extraSpecialArgs = specialArgs;
-      home-manager.users.m_uvex = import ./users/m_uvex/home.nix;
+      home-manager.users.${username} = import (./users + "/${username}/home.nix");
     };
   in {
 
     nixosConfigurations = {
       #=========================================#
-      #                 Orion                   #
-      #           Laptop: HP 15, NixOS          #
+      #                Desktop                  #
+      #   Workstation / Gaming PC, NixOS        #
       #=========================================#
-      lt-hp15-nix = nixpkgs.lib.nixosSystem {
+      desktop = nixpkgs.lib.nixosSystem {
         inherit system specialArgs;
         modules = [
           nix-flatpak.nixosModules.nix-flatpak
           driftwm.nixosModules.default
           home-manager.nixosModules.home-manager
           homeManagerModule
-          ./hosts/lt-hp15-nix/default.nix
+          ./hosts/desktop/default.nix
         ];
       };
 
       #=========================================#
-      #               Andromeda                 #
-      #   PC: Main (RTX5050, R5 5600), NixOS    #
+      #                 Laptop                  #
+      #           Portable Laptop, NixOS        #
       #=========================================#
-      pc-main-nix = nixpkgs.lib.nixosSystem {
+      laptop = nixpkgs.lib.nixosSystem {
         inherit system specialArgs;
         modules = [
           nix-flatpak.nixosModules.nix-flatpak
           driftwm.nixosModules.default
           home-manager.nixosModules.home-manager
           homeManagerModule
-          ./hosts/pc-main-nix/default.nix
+          ./hosts/laptop/default.nix
         ];
       };
 
       #=========================================#
-      #                 Lunar                   #
-      #   Server: Lenovo AIO C40-30, NixOS      #
+      #                 Server                  #
+      #       Headless / Storage Server         #
       #=========================================#
-      srv-c4030-nix = nixpkgs.lib.nixosSystem {
+      server = nixpkgs.lib.nixosSystem {
         inherit system specialArgs;
         modules = [
           disko.nixosModules.disko
-          ./hosts/srv-c4030-nix/default.nix
+          ./hosts/server/default.nix
         ];
       };
     };

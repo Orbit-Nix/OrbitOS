@@ -1,12 +1,12 @@
-{ pkgs, ... }:
+{ pkgs, username ? "user", ... }:
 
 {
   # --- SERVER GROUPS ---
   users.groups.media = { };
   users.groups.pocketbase = { };
 
-  # --- ADMIN USER PERMISSIONS ---
-  users.users.m_uvex.extraGroups = [
+  # --- PRIMARY USER PERMISSIONS ---
+  users.users.${username}.extraGroups = [
     "media"
     "pocketbase"
     "docker"

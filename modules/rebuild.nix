@@ -4,7 +4,11 @@ let
   restoreSshScript = pkgs.writeShellScriptBin "restore-ssh" ''
     set -e
 
-    ARCHIVE="''${1:-/orbitos/secrets/ssh.tar.age}"
+    DEFAULT_ARCHIVE="/etc/nixos/secrets/ssh.tar.age"
+    if [ -f "/orbitos/secrets/ssh.tar.age" ]; then
+      DEFAULT_ARCHIVE="/orbitos/secrets/ssh.tar.age"
+    fi
+    ARCHIVE="''${1:-$DEFAULT_ARCHIVE}"
     TARGET_USER="''${SUDO_USER:-$USER}"
     TARGET_HOME=$(getent passwd "$TARGET_USER" 2>/dev/null | cut -d: -f6)
     TARGET_HOME="''${TARGET_HOME:-/home/$TARGET_USER}"
@@ -32,7 +36,11 @@ let
   backupSshScript = pkgs.writeShellScriptBin "backup-ssh" ''
     set -e
 
-    ARCHIVE="''${1:-/orbitos/secrets/ssh.tar.age}"
+    DEFAULT_ARCHIVE="/etc/nixos/secrets/ssh.tar.age"
+    if [ -d "/orbitos/secrets" ]; then
+      DEFAULT_ARCHIVE="/orbitos/secrets/ssh.tar.age"
+    fi
+    ARCHIVE="''${1:-$DEFAULT_ARCHIVE}"
     TARGET_USER="''${SUDO_USER:-$USER}"
     TARGET_HOME=$(getent passwd "$TARGET_USER" 2>/dev/null | cut -d: -f6)
     TARGET_HOME="''${TARGET_HOME:-/home/$TARGET_USER}"
@@ -118,14 +126,14 @@ let
     def make_timestamp(sec, nano=0):
         return encode_field(1, 0, sec) + encode_field(2, 0, nano)
 
-    def make_ws_info(uri="file:///etc/nixos", repo="m-uvex/NixOS", repo_url="git@github.com:m-uvex/NixOS.git", branch="main"):
+    def make_ws_info(uri="file:///etc/nixos", repo="user/NixOS", repo_url="git@github.com:user/NixOS.git", branch="main"):
         repo_msg = encode_field(1, 2, repo) + encode_field(2, 2, repo_url)
         return (encode_field(1, 2, uri) +
                 encode_field(2, 2, uri) +
                 encode_field(3, 2, repo_msg) +
                 encode_field(4, 2, branch))
 
-    target_user = os.environ.get("SUDO_USER") or os.environ.get("USER") or "m_uvex"
+    target_user = os.environ.get("SUDO_USER") or os.environ.get("USER") or "user"
     home_dir = os.path.expanduser("~" + target_user if target_user != os.environ.get("USER") else "~")
 
     db_path = os.path.join(home_dir, ".config/Antigravity IDE/User/globalStorage/state.vscdb")
@@ -256,7 +264,7 @@ Actions:
   help, --help, -h     Show this help message
 
 Options:
-  [HOST]               Target host (e.g., lt-hp15-nix, pc-main-nix, srv-c4030-nix)
+  [HOST]               Target host (e.g., desktop, laptop, server)
                        Defaults to current machine hostname
   update, --update, -u Update flake inputs before building
   --ask, -a            Prompt for confirmation before switching
@@ -264,16 +272,16 @@ Options:
 
 Helpers:
   sync-chats           Synchronize all local conversation history into Antigravity IDE
-  restore-ssh          Decrypt /orbitos/secrets/ssh.tar.age into ~/.ssh (interactive passphrase)
-  backup-ssh           Encrypt ~/.ssh into /orbitos/secrets/ssh.tar.age with a passphrase
+  restore-ssh          Decrypt secrets/ssh.tar.age into ~/.ssh (interactive passphrase)
+  backup-ssh           Encrypt ~/.ssh into secrets/ssh.tar.age with a passphrase
 
 Examples:
   rebuild                      # Rebuild and switch current host with visual diffs
   rebuild update               # Update flakes and rebuild current host
   rebuild test                 # Test configuration in current session
   rebuild dry                  # Preview package additions/upgrades/diffs
-  rebuild pc-main-nix          # Build configuration for 'pc-main-nix'
-  rebuild lt-hp15-nix update   # Update flakes and build for 'lt-hp15-nix'
+  rebuild desktop              # Build configuration for 'desktop'
+  rebuild laptop update        # Update flakes and build for 'laptop'
   rebuild clean                # Clean up old system generations
 EOF
       exit 0
@@ -323,9 +331,14 @@ EOF
 
     HOST="''${HOST:-$(hostname)}"
 
+    FLAKE_DIR="/etc/nixos"
+    if [ -d "/orbitos" ]; then
+      FLAKE_DIR="/orbitos"
+    fi
+
     if [ "$DO_UPDATE" -eq 1 ]; then
-      echo "==> Updating flake inputs in /orbitos..."
-      sudo ${pkgs.nix}/bin/nix flake update --flake /orbitos
+      echo "==> Updating flake inputs in $FLAKE_DIR..."
+      sudo ${pkgs.nix}/bin/nix flake update --flake "$FLAKE_DIR"
     fi
 
     # Clean up stale Home Manager .backup files that could block generation activation
@@ -335,21 +348,22 @@ EOF
     rm -f "$TARGET_HOME"/.config/gtk-3.0/*.backup "$TARGET_HOME"/.config/gtk-4.0/*.backup "$TARGET_HOME"/.config/matugen/templates/*/*.backup "$TARGET_HOME"/.config/fish/*.backup 2>/dev/null || true
 
     echo "==> Building and applying configuration ($ACTION) for: $HOST..."
-    ${pkgs.nh}/bin/nh os "$ACTION" /orbitos -H "$HOST" "''${EXTRA_ARGS[@]}"
+    ${pkgs.nh}/bin/nh os "$ACTION" "$FLAKE_DIR" -H "$HOST" "''${EXTRA_ARGS[@]}"
 
     # Post-build step: Sync Antigravity IDE chat history
     if [ "$ACTION" = "switch" ] || [ "$ACTION" = "test" ]; then
       ${syncChatsScript}/bin/sync-chats || true
 
       # Prompt for interactive SSH key restoration if missing on switch/test
-      if [ -f /orbitos/secrets/ssh.tar.age ]; then
-        if [ ! -f "$TARGET_HOME/.ssh/id_ed25519" ] && [ ! -f "$TARGET_HOME/.ssh/m_uvex" ] && [ ! -f "$TARGET_HOME/.ssh/id_rsa" ]; then
+      SECRETS_ARCHIVE="$FLAKE_DIR/secrets/ssh.tar.age"
+      if [ -f "$SECRETS_ARCHIVE" ]; then
+        if [ ! -f "$TARGET_HOME/.ssh/id_ed25519" ] && [ ! -f "$TARGET_HOME/.ssh/id_rsa" ]; then
           echo ""
           echo "==> No SSH keys detected in $TARGET_HOME/.ssh/"
-          echo "==> Found encrypted backup: /orbitos/secrets/ssh.tar.age"
+          echo "==> Found encrypted backup: $SECRETS_ARCHIVE"
           read -p "==> Would you like to restore ~/.ssh now? [Y/n] " -r resp || resp="Y"
           if [[ "$resp" =~ ^([yY][eE][sS]|[yY]|"")$ ]]; then
-            ${restoreSshScript}/bin/restore-ssh /orbitos/secrets/ssh.tar.age || true
+            ${restoreSshScript}/bin/restore-ssh "$SECRETS_ARCHIVE" || true
           fi
         fi
       fi

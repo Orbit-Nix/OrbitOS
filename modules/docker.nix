@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, username ? "user", ... }:
 
 {
   # --- DOCKER ENGINE CONFIGURATION ---
@@ -19,8 +19,8 @@
     };
   };
 
-  # Add m_uvex to docker group to run docker CLI without sudo
-  users.users.m_uvex.extraGroups = [ "docker" ];
+  # Add primary user to docker group to run docker CLI without sudo
+  users.users.${username}.extraGroups = [ "docker" ];
 
   # Docker CLI & Terminal GUI Utilities
   environment.systemPackages = with pkgs; [
@@ -47,7 +47,7 @@
           "/srv/stacks:/stacks"
         ];
         environment = {
-          TZ = "Europe/Istanbul";
+          TZ = "UTC";
         };
       };
     };

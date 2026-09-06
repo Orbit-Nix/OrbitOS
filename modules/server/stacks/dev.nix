@@ -60,7 +60,7 @@ let
         volumes:
           - /srv/apps/uptime-kuma:/app/data
         environment:
-          - TZ=Europe/Istanbul
+          - TZ=UTC
   '';
 in
 {
@@ -70,8 +70,8 @@ in
     "d /srv/stacks/dev 0755 root root -"
     "d /srv/apps/homepage 0755 root root -"
     "d /srv/apps/uptime-kuma 0755 root root -"
-    "d /srv/apps/pocketbase/pb_data 0770 oliver pocketbase -"
-    "d /srv/apps/pocketbase/pb_public 0770 oliver pocketbase -"
+    "d /srv/apps/pocketbase/pb_data 0770 root pocketbase -"
+    "d /srv/apps/pocketbase/pb_public 0770 root pocketbase -"
     "C+ /srv/stacks/dev/compose.yaml 0644 root root - /etc/stacks/dev/compose.yaml"
   ];
 }
