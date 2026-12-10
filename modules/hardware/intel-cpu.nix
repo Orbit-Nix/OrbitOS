@@ -1,3 +1,8 @@
+# Intel processors: microcode updates and KVM for virtualisation.
+#
+# thermald is off by default. On a laptop the firmware already throttles and
+# the two fight each other; turn it on for a desktop if you want it.
+
 { config, lib, ... }:
 
 {
@@ -8,6 +13,5 @@
   boot.kernelModules = [ "kvm-intel" ];
 
   # --- THERMAL THROTTLING MANAGEMENT ---
-  # thermald requires DPTF/PSVT ACPI tables which are missing/unsupported on many laptops (e.g. HP 15)
   services.thermald.enable = lib.mkDefault false;
 }

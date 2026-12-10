@@ -1,3 +1,10 @@
+# Intel Arc, and other Xe based discrete cards.
+#
+# Intel integrated graphics plus the things an Arc actually needs: the OneVPL
+# runtime for QSV encoding, the compute runtime for OpenCL and Level Zero, and
+# the GuC and HuC firmware blobs, which Arc loads from the kernel rather than
+# from the firmware like older Intel cards do.
+
 { lib, pkgs, ... }:
 
 {
@@ -6,9 +13,9 @@
     enable = true;
     enable32Bit = true;
     extraPackages = with pkgs; [
-      intel-media-driver     # VA-API (iHD)
-      vpl-gpu-rt             # Intel OneVPL / Quick Sync Video (QSV) runtime
-      intel-compute-runtime  # OpenCL & Level Zero runtime
+      intel-media-driver # VA-API (iHD)
+      vpl-gpu-rt # Intel OneVPL / Quick Sync Video (QSV) runtime
+      intel-compute-runtime # OpenCL & Level Zero runtime
       libvdpau-va-gl
     ];
     extraPackages32 = with pkgs.pkgsi686Linux; [

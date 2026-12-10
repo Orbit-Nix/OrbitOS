@@ -1,3 +1,10 @@
+# Hardware support that every machine gets, whatever is in it: firmware,
+# graphics, firmware updates over the air, disk health, power profiles,
+# Bluetooth, and the tools you end up needing at 2am.
+#
+# Host files import this, plus one CPU module and one GPU module from this
+# directory. Nothing here is specific to a laptop, a desktop or a server.
+
 { pkgs, ... }:
 
 {
@@ -29,6 +36,7 @@
   services.power-profiles-daemon.enable = true;
 
   # --- BLUETOOTH BASE ---
+  services.blueman.enable = true;
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
@@ -40,12 +48,9 @@
     };
   };
 
-  # --- INPUT CONTROLLERS & PERIPHERALS ---
-  hardware.xone.enable = true;
-  hardware.xpadneo.enable = true;
+  # --- PERIPHERALS ---
   hardware.opentabletdriver.enable = true;
   services.hardware.openrgb.enable = true;
-  services.udev.packages = [ pkgs.dualsensectl ];
 
   # --- HARDWARE MONITORING & DIAGNOSTIC UTILITIES ---
   environment.systemPackages = with pkgs; [
@@ -61,7 +66,6 @@
     usbutils
     inxi
     fwupd
-    dualsensectl
     openrgb
   ];
 }

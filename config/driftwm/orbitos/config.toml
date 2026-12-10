@@ -1,0 +1,169 @@
+# driftwm configuration for OrbitOS
+# Default template config. Adjust keybinds and autostart for your shell.
+
+[session]
+suspend_on_close = false
+restore_windows = true
+restore_camera = true
+restore_bookmarks = true
+
+# Commands run at startup, each through sh -c
+autostart = [
+  # Export environment to systemd and DBus
+  "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP DISPLAY XDG_SESSION_TYPE XDG_SESSION_DESKTOP QT_QPA_PLATFORMTHEME",
+  "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP DISPLAY XDG_SESSION_TYPE XDG_SESSION_DESKTOP QT_QPA_PLATFORMTHEME",
+  # Start graphical session target so xdg-desktop-portal and portals activate cleanly
+  "systemctl --user start nixos-fake-graphical-session.target",
+  "bash -c 'systemctl --user restart xdg-desktop-portal-gtk xdg-desktop-portal-wlr; sleep 0.5; systemctl --user restart xdg-desktop-portal'",
+  # Start the active OrbitOS desktop shell
+  "orbit shell autostart",
+  # Initialize Material cursor based on active wallpaper palette
+  "~/.config/cursor/cursor-material-set-color.sh",
+]
+
+[env]
+TERMINAL = "kitty"
+LAUNCHER = "fuzzel"
+MOZ_ENABLE_WAYLAND = "1"
+QT_QPA_PLATFORM = "wayland"
+SDL_VIDEODRIVER = "wayland"
+GDK_BACKEND = "wayland"
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+
+[input.keyboard]
+layout = "us"
+repeat_rate = 25
+repeat_delay = 200
+layout_independent = true
+
+[input.trackpad]
+tap_to_click = true
+natural_scroll = true
+tap_and_drag = true
+accel_speed = 0.0
+accel_profile = "adaptive"
+disable_while_typing = true
+
+[input.mouse]
+accel_speed = 0.0
+accel_profile = "flat"
+natural_scroll = false
+
+[cursor]
+theme = "Bibata-Modern-Ice"
+size = 24
+
+[navigation]
+trackpad_speed = 1.5
+mouse_speed = 1.0
+touch_speed = 1.0
+drift = 0.5
+camera_speed = 0.3
+auto_navigate_on_close = true
+auto_navigate_on_click = false
+nudge_step = 20
+resize_step = 20
+pan_step = 100.0
+anchors = [[0, 0], [-1750, 1750], [1750, 1750], [1750, -1750], [-1750, -1750]]
+
+[navigation.bookmarks]
+"1" = [-1750, 1750]
+"2" = [1750, 1750]
+"3" = [1750, -1750]
+"4" = [-1750, -1750]
+
+[navigation.edge_pan]
+zone = 100.0
+speed_min = 4.0
+speed_max = 10.0
+cursor_pan = false
+cursor_zone = 20.0
+latency_ms = 120
+
+[zoom]
+step = 1.1
+trackpad_speed = 1.0
+mouse_speed = 1.0
+touch_speed = 1.0
+fit_padding = 80.0
+reset_on_new_window = false
+reset_on_activation = true
+interact_min = 0.5
+
+[snap]
+enabled = true
+gap = 12.0
+outer_gap = 12.0
+distance = 24.0
+break_force = 32.0
+corners = true
+centers = false
+
+[decorations]
+bg_color = "#1e1e2e"
+fg_color = "#cdd6f4"
+corner_radius = 10
+shadow = true
+title_bar_height = 25
+font = "Adwaita Sans"
+font_size = 11
+font_weight = "medium"
+title_align = "center"
+default_mode = "minimal"
+border_width = 2
+border_color = "#313244"
+border_color_focused = "#89b4fa"
+opacity = 0.95
+opacity_focused = 1.0
+blur = false
+
+[effects]
+blur_radius = 5
+blur_strength = 1.5
+animate_blur_fps = 20
+animation_speed = 0.5
+animation_scale = 0.95
+
+[background]
+type = "default"
+mirror_tile = false
+cache_shader = false
+transparent_shader = false
+cache_budget_mb = 128
+animate_fps = 0
+
+[bindings]
+disable_defaults = []
+
+[keybindings]
+# ===== SHELL / LAUNCHER =====
+"mod+super_l" = "exec fuzzel"
+"mod+super_r" = "exec fuzzel"
+"mod+tab" = "exec orbit shell autostart"
+"mod+v" = "exec cliphist list | fuzzel --match-mode fzf --dmenu | cliphist decode | wl-copy"
+"mod+shift+c" = "exec hyprpicker -a"
+"mod+return" = "exec kitty"
+"mod+t" = "exec kitty"
+"mod+e" = "exec nautilus"
+"mod+q" = "close"
+"mod+shift+q" = "kill"
+"mod+f" = "fullscreen"
+"mod+space" = "toggle_floating"
+"mod+1" = "workspace 1"
+"mod+2" = "workspace 2"
+"mod+3" = "workspace 3"
+"mod+4" = "workspace 4"
+"mod+5" = "workspace 5"
+"mod+6" = "workspace 6"
+"mod+7" = "workspace 7"
+"mod+8" = "workspace 8"
+"mod+9" = "workspace 9"
+"mod+shift+1" = "move_to_workspace 1"
+"mod+shift+2" = "move_to_workspace 2"
+"mod+shift+3" = "move_to_workspace 3"
+"mod+shift+4" = "move_to_workspace 4"
+"mod+shift+5" = "move_to_workspace 5"
+"mod+shift+6" = "move_to_workspace 6"
+"mod+shift+7" = "move_to_workspace 7"
+"mod+shift+8" = "move_to_workspace 8"
+"mod+shift+9" = "move_to_workspace 9"

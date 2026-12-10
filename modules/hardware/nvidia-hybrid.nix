@@ -1,4 +1,22 @@
-{ config, lib, pkgs, ... }:
+# An NVIDIA Optimus laptop: the integrated GPU draws the screen, the discrete
+# one does the work. Games run on NVIDIA, everything else stays on Intel, and
+# the laptop stops cooking itself.
+#
+# Check the two bus IDs against your own machine and correct them in
+# hardware-configuration.nix if they differ:
+#   lspci | grep -E 'VGA|3D'
+# A wrong bus ID shows up as "nvidia-offload runs the program on Intel anyway",
+# which looks like PRIME not working at all.
+#
+# Proprietary modules, not the open ones, because Pascal and older are not
+# supported by the open branch.
+
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   # --- NVIDIA HYBRID / OPTIMUS LAPTOP (PRIME OFFLOAD) ---

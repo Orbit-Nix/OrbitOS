@@ -1,4 +1,27 @@
-.idea
+# Nix build output. A symlink to the built system, safe to delete.
 result
 result-*
-flake.lock
+
+# Editors and IDE state
+.idea
+.vscode
+.direnv
+
+# Local scratch files. diff_since_last_commit.txt is written by
+# modules/core/rebuild.nix so you can see what a rebuild would change.
+/diff_since_last_commit.txt
+/temp
+
+# Private keys and encrypted archives belong here and nowhere else.
+# The .gitkeep is tracked so the directory survives a fresh clone, which is
+# what /etc/nixos/secrets expects to exist.
+secrets/*
+!secrets/.gitkeep
+
+# Local package overrides. Tracked for the .gitkeep, ignored otherwise.
+/pkgs/*
+!/pkgs/.gitkeep
+
+# flake.lock is deliberately NOT ignored. Tracking it is what makes a build
+# reproducible, and it is what .github/workflows/flake-update.yml updates in
+# place each week.

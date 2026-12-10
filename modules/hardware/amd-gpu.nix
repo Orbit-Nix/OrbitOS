@@ -1,3 +1,10 @@
+# AMD Radeon graphics. amdgpu goes in the initrd so the display comes up at the
+# right resolution instead of a low resolution fallback.
+#
+# ppfeaturemask is set to all ones, which is what CoreCtrl needs to overclock,
+# undervolt and set fan curves. If you do not want that, set it back to the
+# default in your host file with lib.mkForce.
+
 { pkgs, ... }:
 
 {
@@ -9,7 +16,7 @@
     enable = true;
     enable32Bit = true;
     extraPackages = with pkgs; [
-      rocmPackages.clr.icd  # ROCm OpenCL ICD
+      rocmPackages.clr.icd # ROCm OpenCL ICD
       libvdpau-va-gl
     ];
     extraPackages32 = with pkgs.pkgsi686Linux; [

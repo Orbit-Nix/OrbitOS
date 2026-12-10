@@ -1,4 +1,18 @@
-{ config, lib, pkgs, ... }:
+# A discrete NVIDIA card in a desktop, RTX 20 series and newer.
+#
+# The open kernel modules, which is what Turing and newer want. If you have
+# anything older, use ./nvidia-legacy.nix or ./nvidia-hybrid.nix instead.
+#
+# The session variables are what a Wayland compositor needs to talk to NVIDIA
+# properly: LIBVA_DRIVER_NAME for video decode through VA-API, and
+# NVD_BACKEND=direct because the old NVD backend deadlocks on recent drivers.
+
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   # --- DISCRETE NVIDIA DESKTOP GPU (RTX 50/40/30/20 Series) ---
@@ -43,5 +57,10 @@
   };
 
   # Early KMS for Wayland compositors
-  boot.initrd.kernelModules = [ "nvidia" "nvidia_modeset" "nvidia_uvm" "nvidia_drm" ];
+  boot.initrd.kernelModules = [
+    "nvidia"
+    "nvidia_modeset"
+    "nvidia_uvm"
+    "nvidia_drm"
+  ];
 }

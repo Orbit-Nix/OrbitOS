@@ -1,187 +1,126 @@
-# ❄️ OrbitOS Starter Template
+# ❄️ OrbitOS
 
-Declarative, multi-host, modular NixOS flake template featuring Hyprland desktop environments, Quickshell rice, Home Manager integration, remote streaming, modular hardware profiles, and declarative server stacks.
+NixOS made easy. Beginner-friendly, multi-host, super modular and feature full flake-based NixOS config
+
+> [!WARNING]
+> The example hosts ship placeholder hardware, an example password and stock
+> example secrets, so nothing here is ready to boot untouched. And while the
+> desktop path is well trodden, the server role is the least finished part of
+> the template, mostly because of Authelia. Read
+> [`docs/MODULES.md`](docs/MODULES.md) before you point it at anything you'd mind losing.
 
 ---
 
-## 📁 Template Structure
+## ✨ Key Features
+
+### Core & System
+* **Everything Is Modular!:** Everything is modularized in different files so removing or adding a feature, user, or app is as easy as editing your host's `default.nix`.
+* **Modular Hardware Profiles:** No more hours of fiddling around trying to get NVIDIA drivers running. Simply drop-in modular CPU and GPU hardware profiles from `modules/hardware/`.
+* **Orbit CLI Tool:** [Orbit-CLI](https://github.com/Orbit-Nix/orbit-cli) pre-installed and ready to go out the box.
+* **Unified Secrets Management:** Encryptable secrets (such as SSH keys and soon to come WiFi passwords) to be synced across all hosts using a passphrase. The archive is git ignored and only ever written when you ask for it.
+* **Modern CLI Utilities:** Ships with fast, Rust-based alternatives for classic tools, automatically aliased for a seamless transition.
+* **Unattended Upgrades:** Machines patch themselves daily, from your live config, so one you forget about for a month doesn't quietly rot.
+
+### Desktop & Experience
+* **Hyprland Shells Switcher:** Seamlessly & quickly switch between different popular Hyprland shells/dotfiles via `orbit shell`.
+* **Dynamic Material Cursors:** Cursors dynamically adapt to wallpaper palettes across Hyprland, GTK3/4, Qt, and X11 in all 3 desktop shells.
+* **Native Android Integration:** KDE Connect, RQuickShare, LocalSend, and more tools are available natively to integrate your PC and smartphone seamlessly.
+* **Local AI Made Easy:** Optional Ollama module for local LLMs, with GUI options, ready to go if your GPU supports it. NVIDIA only right now, so it ships commented out rather than enabled.
+* **Gaming Ready:** Configurable system-wide gaming apps, Minecraft launchers and built-in controller support pre-configured.
+
+### Networking & Remote
+* **Remote Desktop Host:** Use your most powerful machine from anywhere via moonlight|sunshine & Tailscale by setting it as a remote desktop host.
+* **Remote Desktop Client:** Add a boot entry to your laptop or any portable machine to directly access the remote desktop host with no extra bloat or hassle.
+* **Tailscale WoL Relay:** A worked `wake-pc` alias example in `modules/core`, so waking a sleeping machine from your phone is a case of filling in a hostname and a MAC address.
+* **Homeserver Support:** Integrated Docker containers of some of the most helpful tools to get you started with self-hosting, including easy user management powered by Authelia.
+
+### Flexibility & Security
+* **Incognito User:** Doing sus activity? Use Incognito on a system level. User session is entirely loaded into RAM and the second you log out or reboot, everything gets erased.
+* **Portable USB:** Install the portable host with universal hardware profiles on a USB drive and have your own configs anywhere, anytime, any-host!
+* **Easy User Management:** User accounts and their respective desktop/service environments live under `users/`, allowing any host to reference only the users it needs.
+
+---
+
+## 🖥️Example Hosts
+
+| Host       | Purpose                 | Notes              |
+|:-----------|:------------------------|:-------------------|
+| `Laptop`   | Light & Remote desktop  | Can be used to remotely a more powerful `Desktop` machine  |
+| `Desktop`  | Gaming & Workstation    | Can be used as a remote host from anywhere in the world    |
+| `Server`   | Server & WoL Relay      | Is headless and made to run 24/7, uses docker and dockhand |
+| `Portable` | Portable / General      | A persistent USB stick you can plug into any machine       |
+
+---
+
+## 📁 Repository Structure
 
 ```
-.
-├── config/                 # Modular application configs & dotfiles
-│   ├── cursor/             # Dynamic wallpaper-matching cursor generator
-│   ├── fish/               # Fish shell configuration & environment
+/OrbitOS/
+├── .github/                # CI: builds every host, and opens weekly flake update PRs
+│   └── workflows/
+├── config/                 # User apps/tools dotfiles
+│   ├── cursor/             # Wallpaper-matching Material design mouse cursor
+│   ├── fish/               # Fish shell configuration
 │   ├── gtk-3.0/            # GTK 3 custom stylesheets
 │   ├── gtk-4.0/            # GTK 4 custom stylesheets
-│   ├── hypr/               # Hyprland lua configs & window rules
+│   ├── hypr/               # Hyprland blur configuration
 │   ├── kitty/              # Kitty terminal configuration
-│   └── nixpkgs/            # Nixpkgs settings (e.g. allowUnfree)
-├── flake.nix               # Flake inputs, outputs, and host configurations
-├── hosts/                  # Machine definitions (archetypes)
-│   ├── desktop/            # Workstation / Gaming PC (Sunshine streaming host)
-│   ├── laptop/             # Portable laptop (Moonlight client kiosk)
-│   └── server/             # Headless / Storage server (Disko Btrfs & Docker)
-├── modules/                # Reusable system & hardware configuration modules
-│   ├── app-configs/        # Per-app integration hooks (fish, gtk, hypr, kitty)
-│   ├── app-configs.nix     # Modular app layering & overwrite engine
-│   ├── apps.nix            # System-wide GUI apps, browsers, and dev tools
-│   ├── assets/             # Wallpapers and media
-│   ├── core.nix            # Base system, OpenSSH, nh, and networking
-│   ├── desktop.nix         # Hyprland, audio (PipeWire), display managers
-│   ├── docker.nix          # Docker daemon and Dockhand dashboard
-│   ├── gaming.nix          # Steam, GameMode, Prism Launcher, controller drivers
-│   ├── hardware/           # Modular CPU & GPU hardware profiles
-│   ├── rebuild.nix         # OrbitOS rebuild CLI & SSH key tools
-│   ├── remote-desktop/     # Sunshine streaming host & Moonlight client
-│   └── server/             # Server stacks, Btrfs filesystem, and storage
-├── secrets/                # Encrypted secrets (age-encrypted ~/.ssh archive)
-│   └── .gitkeep
+│   ├── nixpkgs/            # Nixpkgs configuration
+│   └── starship/           # Starship prompt configuration
+├── docs/
+│   └── MODULES.md          # What every module, host and file does, and how to edit it
+├── flake.nix               # Flake inputs, outputs, and system definitions
+├── hosts/                  # Per-host NixOS machine definitions
+│   ├── laptop/             # Light & remote desktop client
+│   ├── desktop/            # Gaming & workstation, remote desktop host
+│   ├── server/             # Headless, 24/7, runs the Docker stacks
+│   └── portable/           # USB stick that works on any machine
+├── modules/                # Modular system & hardware configurations
+│   ├── core/               # Base system, OpenSSH, nh, and networking
+│   ├── desktop/
+│   │   ├── default.nix     # GDM, Hyprland, PipeWire, portals & fonts
+│   │   ├── app-configs/    # Per-app dotfiles (fish, gtk, hypr, kitty, etc)
+│   │   ├── app-configs.nix # Modular app layer & overwrite engine (for dotfiles above)
+│   │   ├── apps.nix        # System-wide GUI apps and tools
+│   │   ├── assets/         # Wallpapers and media
+│   │   ├── gaming.nix      # System-wide gaming apps & launchers + controller support
+│   │   ├── ollama.nix      # Ollama local LLM server and GUI for local AI
+│   │   ├── remote-desktop/ # Sunshine streaming host & Moonlight client
+│   │   ├── shells.nix      # NixOS-level desktop shell module (mySystem.desktop.shell)
+│   │   └── shells/         # Modular Desktop Shells (end4-pC, midnight, dms, ii-vynx, noctalia)
+│   ├── hardware/           # Modular CPU and GPU hardware profiles + Swap & ZRAM config
+│   ├── roles/              # Server and workstation role profiles
+│   └── services/           # Docker stacks, filesystem, restic, and users
+│       └── stacks/         # Modular Docker Compose stacks
+├── pkgs/                   # Custom packages (git ignored, yours to fill)
+├── secrets/
+│   └── .gitkeep            # Where `orbit secrets store` puts your encrypted ~/.ssh
 └── users/                  # Modular user accounts & user environments
-    ├── user/               # Primary user template (System user & Home Manager)
-    │   ├── default.nix     # System user account, groups, password & SSH keys
-    │   └── home.nix        # Desktop Home Manager dotfiles, themes & services
-    └── dev/                # Example secondary/restricted developer user
-        └── default.nix     # Non-sudo developer account with SSH key access
+    ├── incognito/          # Ephemeral user that only gets loaded in RAM, leaving no trace behind.
+    ├── dev/                # Second, non-sudo account for work that shouldn't touch your own
+    └── user/               # The primary user (NixOS account & Home Manager environment)
 ```
 
 ---
 
-## 🖥️ Machine Archetypes
 
-| Host | Recommended Role | Included Highlights |
-| :--- | :--- | :--- |
-| `desktop` | Workstation & Gaming PC | Hyprland, Steam/GameMode, Sunshine streaming host, Full GUI apps |
-| `laptop` | Portable Computer | Hyprland, Moonlight client, Battery/Hybrid GPU profile options |
-| `server` | Headless Server / NAS | Disko declarative Btrfs partitioning, Docker, Dockhand, Server stacks |
+## 🚀 Quick Install
 
----
+OrbitOS is built and installed with [Orbit-CLI](https://github.com/Orbit-Nix/orbit-cli),
+and the guide for it lives with the CLI, so it stays accurate as the CLI moves:
 
-## 🚀 Quick Setup (From Zero to Booted System)
+### **[📚 Build and Install OrbitOS](https://github.com/Orbit-Nix/orbit-cli/blob/main/INSTALLOS.md)**
 
-### 1. Initialize or Clone the Template
+It walks you from a bare machine to a *working* OrbitOS, and it covers exactly
+as much editing as that needs: your username and password, generating hardware
+config, picking the CPU and GPU modules for the machine in front of you, and
+installing with `nixos-install` or `orbit install`.
 
-If you have initialized this from the flake template:
-```bash
-nix flake init -t github:m-uvex/NixOS
-```
-Or if you cloned/forked directly:
-```bash
-git clone <your-repo-url> /etc/nixos
-cd /etc/nixos
-```
+> [!NOTE]
+> There is no interactive builder yet, so getting a working install still means
+> forking this repo and editing it by hand, but it's modular and commented, so
+> it shouldn't be hard. Don't let it scare you though.
 
-### 2. Configure Your Primary User
-
-1. In `flake.nix`, update the `username` variable if you want a custom username:
-   ```nix
-   username = "yourusername";
-   ```
-2. Rename `users/user/` to match your username (e.g. `users/yourusername/`), or keep it as `users/user/`.
-3. In `users/<username>/default.nix`:
-   - Set your `initialPassword` (defaults to `"nixos"`), or generate a hashed password using:
-     ```bash
-     mkpasswd -m sha-512
-     ```
-     and replace `initialPassword = "nixos";` with `hashedPassword = "<hash>";`.
-   - Add your public SSH key to `openssh.authorizedKeys.keys`.
-
-### 3. Choose a Host Archetype & Generate Hardware Config
-
-Choose which host profile fits your machine (`desktop`, `laptop`, or `server`):
-
-```bash
-# Generate hardware profile for your machine
-sudo nixos-generate-config --dir ./hosts/desktop
-# (Replace 'desktop' with 'laptop' or 'server' as needed)
-```
-
-This overwrites `hosts/<host>/hardware-configuration.nix` with your machine's exact drives, UUIDs, and kernel modules, don't mix hardware configs of different machines.
-
-### 4. Enable Hardware Profiles
-
-Open `hosts/<host>/default.nix` and uncomment the hardware profiles that match your CPU and GPU:
-
-```nix
-imports = [
-  ./hardware-configuration.nix
-  ../../users/user
-  ../../modules/core.nix
-  ...
-  # Uncomment matching hardware profiles:
-  ../../modules/hardware/amd-cpu.nix
-  ../../modules/hardware/nvidia-desktop.nix
-  # ../../modules/hardware/intel-cpu.nix
-  # ../../modules/hardware/amd-gpu.nix
-];
-```
-
-Available hardware modules under `modules/hardware/`:
-- **CPU**: `amd-cpu.nix`, `intel-cpu.nix`
-- **GPU**: `nvidia-desktop.nix`, `nvidia-hybrid.nix`, `nvidia-legacy.nix`, `amd-gpu.nix`, `intel-arc.nix`, `intel-integrated.nix`
-
-### 5. Build and Install
-
-For a fresh install from a NixOS Live USB:
-```bash
-sudo nixos-install --flake .#desktop
-sudo reboot
-```
-
-For an existing NixOS system:
-```bash
-sudo nixos-rebuild switch --flake .#desktop
-```
-
----
-
-## ⚡ The `rebuild` CLI Tool
-
-OrbitOS provides a unified `rebuild` CLI with visual package diffs (powered by `nh` and `nvd`):
-
-```bash
-rebuild switch             # Rebuild and switch current host
-rebuild update             # Update flake inputs and rebuild
-rebuild test               # Test configuration in current session without updating bootloader
-rebuild dry                # Preview package additions, upgrades, and diffs
-rebuild desktop            # Target a specific host definition
-rebuild clean              # Garbage-collect older generations (nh clean all)
-```
-
----
-
-## 🔐 Encrypted SSH Key Sync (`secrets/`)
-
-OrbitOS provides built-in scripts to back up and restore your `~/.ssh` keys encrypted with an `age` passphrase:
-
-- **Backup keys**: Run `backup-ssh` (or `rebuild backup-ssh`). It archives `~/.ssh` and encrypts it to `secrets/ssh.tar.age`.
-- **Restore keys**: Run `restore-ssh` (or `rebuild restore-ssh`). When switching to a fresh system, `rebuild` will automatically detect missing keys and offer to decrypt them for you.
-
----
-
-## 🎨 Adding New Hosts or Users
-
-### Adding a New Host
-1. Create a new directory under `hosts/<hostname>/`.
-2. Add `default.nix` and generate `hardware-configuration.nix`.
-3. Add an entry under `nixosConfigurations` in `flake.nix`:
-   ```nix
-   <hostname> = nixpkgs.lib.nixosSystem {
-     inherit system specialArgs;
-     modules = [
-       nix-flatpak.nixosModules.nix-flatpak
-       driftwm.nixosModules.default
-       home-manager.nixosModules.home-manager
-       homeManagerModule
-       ./hosts/<hostname>/default.nix
-     ];
-   };
-   ```
-
-### Adding a New User
-1. Create a new directory under `users/<username>/default.nix`.
-2. Import the user inside the desired host's `default.nix`:
-   ```nix
-   imports = [
-     ../../users/<username>
-   ];
-   ```
+Once you're in Orbit, everything else is documented per file and per module in
+[`docs/MODULES.md`](docs/MODULES.md) — what each one does, and when you're
+expected to change it.
