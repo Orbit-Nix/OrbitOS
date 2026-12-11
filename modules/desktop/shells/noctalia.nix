@@ -25,10 +25,8 @@ in
   ];
 
   config = lib.mkIf (cfg.enable || isCurrentShell) {
-    programs.noctalia = {
-      enable = true;
-      package = lib.mkDefault inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
-    };
+    # Package comes from the upstream module's default.
+    programs.noctalia.enable = true;
 
     home.sessionVariables = lib.mkIf isCurrentShell {
       qsConfig = "noctalia";

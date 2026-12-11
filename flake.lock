@@ -233,6 +233,22 @@
         "type": "github"
       }
     },
+    "ii-vynx": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794251976,
+        "narHash": "sha256-xsuQ/XHEIZAqxHcWDf1cv8VQNo0UUvaZXcStgKrRxmg=",
+        "owner": "vaguesyntax",
+        "repo": "ii-vynx",
+        "rev": "3835226987c5056dfc2449136f58a254fcca77e6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vaguesyntax",
+        "repo": "ii-vynx",
+        "type": "github"
+      }
+    },
     "illogical-flake": {
       "inputs": {
         "dotfiles": "dotfiles",
@@ -346,6 +362,26 @@
         "type": "github"
       }
     },
+    "noctalia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797013696,
+        "narHash": "sha256-oE1yogpBhkB17BwYWaV8N6DmxXWVxj7MEXiDIPKGEms=",
+        "owner": "noctalia-dev",
+        "repo": "noctalia",
+        "rev": "8acaa217ab341a653ee838ff068cff0e85bb0bcf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "noctalia",
+        "type": "github"
+      }
+    },
     "nur": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -439,10 +475,12 @@
         "driftwm": "driftwm",
         "end4-pC": "end4-pC",
         "home-manager": "home-manager",
+        "ii-vynx": "ii-vynx",
         "illogical-flake": "illogical-flake",
         "midnight-shell": "midnight-shell",
         "nix-flatpak": "nix-flatpak",
         "nixpkgs": "nixpkgs_2",
+        "noctalia": "noctalia",
         "orbit-cli": "orbit-cli",
         "zen-browser": "zen-browser"
       }
